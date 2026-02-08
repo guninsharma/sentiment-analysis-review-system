@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+env/
+venv/
+
+# Model artifacts
+artifacts/*.pkl
+artifacts/*.h5
+
+# Data (keep repo light)
+data/*.csv
+data/*.xls
+
+# Jupyter
+.ipynb_checkpoints/
