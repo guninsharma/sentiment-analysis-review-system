@@ -88,15 +88,19 @@ This ensured improvements reflected better handling of negative sentiment rather
 
 
 
-Evaluation Summary
+\## Evaluation Summary
 
-Setup	              Accuracy	Negative F1	Key takeaway
 
-Naive baseline   	~0.90	very low	Accuracy misleading under heavy class imbalance
 
-Eval-aware (0.5 thresh)	~0.89	~0.54		Negative performance exposed using proper metrics
+| Setup                    | Accuracy | Negative F1 | Key takeaway                                      |
 
-Final system (tuned)	~0.89	~0.55		Threshold validated; ambiguity handled explicitly
+|--------------------------|----------|-------------|---------------------------------------------------|
+
+| Naive baseline           | ~0.90    | very low    | Accuracy misleading under heavy class imbalance   |
+
+| Eval-aware (0.5 thresh)  | ~0.89    | ~0.54       | Negative performance exposed using proper metrics |
+
+| Final system (tuned)     | ~0.89    | ~0.55       | Threshold validated; ambiguity handled explicitly |
 
 
 
@@ -161,6 +165,4 @@ API documentation is available at:
 
 
 http://127.0.0.1:8000/docs
-
-
 
