@@ -1,168 +1,83 @@
-Sentiment Analysis Review System
+# Sentiment Analysis Review System
 
-Overview
+A sentiment analysis pipeline for user reviews, built around **correct evaluation** and **real-world deployment** — not headline accuracy.
 
+---
 
+## Overview
 
-This project implements a sentiment analysis system for user reviews with an emphasis on correct evaluation, class imbalance handling, and decision behavior under ambiguity.
+User review datasets are almost always skewed positive. That means a naive classifier can hit 90% accuracy while completely failing on negative reviews. This project was built to address that directly — through proper imbalance handling, threshold tuning, and an inference layer that admits uncertainty instead of forcing binary decisions.
 
+---
 
+## Approach
 
-Rather than focusing on model complexity or headline accuracy, the goal was to build a system whose predictions are interpretable, defensible, and aligned with real-world review data.
+| Component | Choice |
+|---|---|
+| Text representation | TF-IDF (unigrams + bigrams) |
+| Model | Logistic Regression |
+| Imbalance handling | SMOTE (training set only) |
+| Primary metric | Negative-class F1 |
+| Threshold selection | Empirical tuning on validation data |
+| Deployment | FastAPI |
 
+Preprocessing is shared between training and inference to eliminate train–serve skew.
 
+---
 
-Problem Context
+## Handling Class Imbalance
 
+The dataset is heavily skewed toward positive reviews. Naive accuracy hides this — a model can score ~90% while almost never catching a negative review.
 
+To fix this:
+- SMOTE was applied to oversample the minority class during training
+- Accuracy was deprioritized as a primary metric
+- All tuning decisions were driven by **negative-class F1**
 
-User review datasets are typically heavily skewed toward positive sentiment. In early experiments, overall accuracy appeared strong, but negative reviews were not handled well. This exposed a common issue in classification tasks: accuracy can be misleading under class imbalance.
+---
 
+## Evaluation Summary
 
+| Setup | Accuracy | Negative F1 | Notes |
+|---|---|---|---|
+| Naive baseline | ~0.90 | very low | Accuracy misleading under class imbalance |
+| Post-SMOTE (0.5 threshold) | ~0.89 | ~0.54 | Minority-class performance meaningfully recovered |
+| Final system (tuned threshold) | ~0.89 | ~0.55 | Ambiguity handled explicitly; confident misclassifications reduced |
 
-Additionally, default probability thresholds led to overconfident predictions on ambiguous or weakly negative text.
+Accuracy stayed stable throughout. Improvements were in how the model handles edge cases and ambiguous inputs — not in the headline number.
 
+---
 
+## Neutral Band
 
-This project focuses on addressing those issues through evaluation and system design.
+At inference time, predictions are bucketed into three zones instead of forcing a binary output:
 
+```
+< 0.40   →  Negative
+0.40–0.60 →  Neutral
+> 0.60   →  Positive
+```
 
+This makes uncertainty explicit and prevents the model from confidently mislabeling weakly-negative or mixed-sentiment reviews.
 
-Approach
+---
 
+## Limitations
 
+The model uses a bag-of-words representation. It does not handle sarcasm, long-range dependencies, or nuanced contextual sentiment. These are known gaps and motivate future exploration with sequence-based or transformer models.
 
-Text representation: TF-IDF with unigrams and bigrams
+---
 
+## Usage
 
-
-Model: Logistic Regression
-
-
-
-Imbalance handling: SMOTE applied only to the training set
-
-
-
-Evaluation metric: Negative-class F1 score
-
-
-
-Threshold tuning: Empirically selected using validation data
-
-
-
-Inference layer: Neutral sentiment band to handle ambiguity
-
-
-
-Deployment: FastAPI service with transparent outputs
-
-
-
-Preprocessing is shared between training and inference to avoid train–serve mismatch.
-
-
-
-Handling Class Imbalance
-
-
-
-The dataset is strongly imbalanced toward positive reviews. To address this:
-
-
-
-SMOTE was applied to oversample the minority class during training.
-
-
-
-Accuracy was deprioritized as a primary metric.
-
-
-
-Model tuning focused on negative-class F1 score.
-
-
-
-This ensured improvements reflected better handling of negative sentiment rather than reinforcing the dominant class.
-
-
-
-\## Evaluation Summary
-
-
-
-| Setup                    | Accuracy | Negative F1 | Key takeaway                                      |
-
-|--------------------------|----------|-------------|---------------------------------------------------|
-
-| Naive baseline           | ~0.90    | very low    | Accuracy misleading under heavy class imbalance   |
-
-| Eval-aware (0.5 thresh)  | ~0.89    | ~0.54       | Negative performance exposed using proper metrics |
-
-| Final system (tuned)     | ~0.89    | ~0.55       | Threshold validated; ambiguity handled explicitly |
-
-
-
-Accuracy remained stable across iterations. Later changes focused on reducing confident misclassification and improving interpretability rather than increasing headline metrics.
-
-
-
-Decision Drivers
-
-
-
-A neutral sentiment band was introduced at inference time:
-
-
-
-Below 0.40: negative
-
-
-
-Above 0.60: positive
-
-
-
-Between 0.40 and 0.60: neutral
-
-
-
-This prevents forcing binary decisions on genuinely ambiguous reviews and makes uncertainty explicit.
-
-
-
-Known Limitations
-
-
-
-The model uses a bag-of-words representation and therefore struggles with sarcasm, long-range dependencies, and nuanced contextual sentiment. These limitations are acknowledged and motivate future exploration of sequence-based or transformer models.
-
-
-
-How to Run
-
-
-
-Train the model:
-
-
-
+**Train the model:**
+```bash
 python src/train.py
+```
 
-
-
-Start the API:
-
-
-
+**Start the API:**
+```bash
 uvicorn api.app:app --reload
+```
 
-
-
-API documentation is available at:
-
-
-
-http://127.0.0.1:8000/docs
-
+Once running, visit http://127.0.0.1:8000/docs for interactive API docs.
